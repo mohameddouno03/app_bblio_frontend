@@ -237,17 +237,17 @@ const UserList = () => {
       <div className="flex flex-col sm:flex-row gap-1 sm:gap-2">
         <Button
           icon="pi pi-pencil"
-          className="p-button-rounded bg-green-500 p-button-success p-button-outlined p-button-sm w-8 h-8 sm:w-auto sm:h-auto"
+          className="p-button-rounded bg-green-500 p-2 p-button-success p-button-outlined p-button-sm w-8 h-8 sm:w-auto sm:h-auto"
           onClick={() => handleEdit(rowData)}
-          tooltip="Modifier"
+          
           tooltipOptions={{ position: 'top' }}
           disabled={rowData.id === currentUser?.id} // Désactiver l'édition de soi-même
         />
         <Button
           icon="pi pi-trash"
-          className="p-button-rounded bg-red-500 p-button-danger p-button-outlined p-button-sm w-8 h-8 sm:w-auto sm:h-auto"
+          className="p-button-rounded bg-red-500 p-2 p-button-danger p-button-outlined p-button-sm w-8 h-8 sm:w-auto sm:h-auto"
           onClick={() => handleDelete(rowData)}
-          tooltip="Supprimer"
+       
           tooltipOptions={{ position: 'top' }}
           disabled={rowData.id === currentUser?.id} // Empêcher la suppression de soi-même
         />
@@ -281,7 +281,7 @@ const UserList = () => {
           <Button
             label="Nouvel Utilisateur"
             icon="pi pi-plus"
-            className="bg-blue-600 text-white hover:bg-blue-700 border-blue-600 w-full sm:w-auto justify-center"
+            className="bg-blue-600 p-3 text-white hover:bg-blue-700 border-blue-600 w-full sm:w-auto justify-center"
             onClick={handleCreateUser}
           />
         )}
@@ -434,7 +434,7 @@ const UserList = () => {
                   type="button"
                   label="Annuler"
                   icon="pi pi-times"
-                  className="p-button-outlined p-button-secondary w-full sm:w-auto justify-center"
+                  className="p-button-outlined bg-red-500 p-2 p-button-secondary w-full sm:w-auto justify-center"
                   onClick={() => {
                     setShowDialog(false);
                     resetForm();
@@ -444,7 +444,7 @@ const UserList = () => {
                   type="submit"
                   label={editingUser ? "Modifier" : "Créer"}
                   icon="pi pi-check"
-                  className="bg-blue-600 text-white hover:bg-blue-700 border-blue-600 w-full sm:w-auto justify-center"
+                  className="bg-blue-600 text-white p-2 hover:bg-blue-700 border-blue-600 w-full sm:w-auto justify-center"
                 />
               </div>
             </form>
