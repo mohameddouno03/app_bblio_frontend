@@ -16,27 +16,41 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = authService.getToken();
+    checkAuthentication();
+  }, []);
+
+  const checkAuthentication = () => {
+    const isAuthenticated = authService.isAuthenticated();
     const userData = authService.getCurrentUser();
     
-    if (token && userData) {
+    if (isAuthenticated && userData) {
       setUser(userData);
+    } else {
+      setUser(null);
+      // Nettoyer le storage si incohérent
+      if (authService.getToken() || authService.getCurrentUser()) {
+        authService.logout();
+      }
     }
     setLoading(false);
-  }, []);
+  };
 
   const login = async (username, password) => {
     try {
+      setLoading(true);
       const response = await authService.login(username, password);
-      const userData = { username, role: 'USER' };
+      const userData = authService.getCurrentUser();
       
       setUser(userData);
       return { success: true, data: response };
     } catch (error) {
+      setUser(null);
       return { 
         success: false, 
-        error: error.response?.data || 'Erreur de connexion' 
+        error: error.message 
       };
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -47,7 +61,7 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       return { 
         success: false, 
-        error: error.response?.data || "Erreur d'inscription" 
+        error: error.message 
       };
     }
   };
@@ -63,7 +77,7 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     loading,
-    isAuthenticated: !!user
+    isAuthenticated: !!user && authService.isAuthenticated()
   };
 
   return (

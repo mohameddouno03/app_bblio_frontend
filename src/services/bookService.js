@@ -1,33 +1,18 @@
 import { authService } from './authService';
 
-// Cache simple pour éviter les rechargements inutiles
-let booksCache = null;
-let lastFetchTime = null;
-const CACHE_DURATION = 1000; // 1 seconde de cache
-
 export const bookService = {
-  getAllBooks: async (forceRefresh = false) => {
+  getAllBooks: async () => {
     try {
-      // Utiliser le cache si disponible et pas trop vieux
-      const now = Date.now();
-      if (!forceRefresh && booksCache && lastFetchTime && (now - lastFetchTime) < CACHE_DURATION) {
-        console.log('📚 Retour des livres depuis le cache');
-        return booksCache;
-      }
-
+      console.log('🔄 Chargement des livres depuis le serveur...');
       const response = await authService.api.get('/books');
-      const booksData = response.data || [];
-      
-      // Mettre à jour le cache
-      booksCache = booksData;
-      lastFetchTime = Date.now();
-      
-      console.log('✅ Books reçus depuis API:', booksData);
-      return booksData;
+      console.log('✅ Livres chargés:', response.data);
+      return response.data;
     } catch (error) {
-      console.error('❌ Erreur bookService.getAllBooks:', error);
-      // Retourner le cache en cas d'erreur, ou un tableau vide
-      return booksCache || [];
+      console.error('❌ Erreur lors du chargement des livres:', error);
+      if (error.response?.status === 401) {
+        authService.logout();
+      }
+      throw new Error('Impossible de charger les livres');
     }
   },
 
@@ -36,61 +21,43 @@ export const bookService = {
       const response = await authService.api.get(`/books/${id}`);
       return response.data;
     } catch (error) {
-      console.error('❌ Erreur bookService.getBookById:', error);
-      throw error;
+      console.error('❌ Erreur lors de la récupération du livre:', error);
+      throw new Error('Livre non trouvé');
     }
   },
 
   createBook: async (bookData) => {
     try {
+      console.log('➕ Création d\'un nouveau livre:', bookData);
       const response = await authService.api.post('/books', bookData);
-      console.log('✅ Livre créé:', response.data);
-      
-      // Invalider le cache après création
-      booksCache = null;
-      lastFetchTime = null;
-      
+      console.log('✅ Livre créé avec succès:', response.data);
       return response.data;
     } catch (error) {
-      console.error('❌ Erreur bookService.createBook:', error);
-      throw error;
+      console.error('❌ Erreur lors de la création du livre:', error);
+      throw new Error('Impossible de créer le livre');
     }
   },
 
   updateBook: async (id, bookData) => {
     try {
+      console.log('✏️ Mise à jour du livre:', id, bookData);
       const response = await authService.api.put(`/books/${id}`, bookData);
-      console.log('✅ Livre modifié:', response.data);
-      
-      // Invalider le cache après modification
-      booksCache = null;
-      lastFetchTime = null;
-      
+      console.log('✅ Livre mis à jour avec succès:', response.data);
       return response.data;
     } catch (error) {
-      console.error('❌ Erreur bookService.updateBook:', error);
-      throw error;
+      console.error('❌ Erreur lors de la mise à jour du livre:', error);
+      throw new Error('Impossible de mettre à jour le livre');
     }
   },
 
   deleteBook: async (id) => {
     try {
+      console.log('🗑️ Suppression du livre:', id);
       await authService.api.delete(`/books/${id}`);
-      console.log('✅ Livre supprimé:', id);
-      
-      // Invalider le cache après suppression
-      booksCache = null;
-      lastFetchTime = null;
-      
+      console.log('✅ Livre supprimé avec succès');
     } catch (error) {
-      console.error('❌ Erreur bookService.deleteBook:', error);
-      throw error;
+      console.error('❌ Erreur lors de la suppression du livre:', error);
+      throw new Error('Impossible de supprimer le livre');
     }
-  },
-
-  // Méthode pour forcer le nettoyage du cache
-  clearCache: () => {
-    booksCache = null;
-    lastFetchTime = null;
   }
 };

@@ -1,10 +1,7 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-
-// Import PrimeReact configuration
 import { PrimeReactProvider } from 'primereact/api';
-import { addLocale, locale } from 'primereact/api';
 
 // Import des composants
 import Login from './components/auth/Login';
@@ -14,86 +11,47 @@ import BookList from './components/books/BookList';
 import UserList from './components/users/UserList';
 import LoanList from './components/loans/LoanList';
 
-// Configuration du locale français
-addLocale('fr', {
-  firstDayOfWeek: 1,
-  dayNames: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
-  dayNamesShort: ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'],
-  dayNamesMin: ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'],
-  monthNames: [
-    'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-    'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
-  ],
-  monthNamesShort: [
-    'jan', 'fév', 'mar', 'avr', 'mai', 'jun',
-    'jul', 'aoû', 'sep', 'oct', 'nov', 'déc'
-  ],
-  today: 'Aujourd\'hui',
-  clear: 'Effacer',
-  weekHeader: 'Sem',
-  chooseDate: 'Choisir la date',
-  chooseMonth: 'Choisir le mois',
-  chooseYear: 'Choisir l\'année',
-  prevYear: 'Année précédente',
-  nextYear: 'Année suivante',
-  prevMonth: 'Mois précédent',
-  nextMonth: 'Mois suivant',
-  prevDecade: 'Décennie précédente',
-  nextDecade: 'Décennie suivante',
-  chooseDecade: 'Choisir la décennie',
-  chooseTime: 'Choisir l\'heure',
-  selectTime: 'Sélectionner l\'heure',
-  am: 'AM',
-  pm: 'PM',
-  dateFormat: 'dd/mm/yy',
-  month: 'Mois',
-  day: 'Jour',
-  year: 'Année',
-  hour: 'Heure',
-  minute: 'Minute',
-  second: 'Seconde',
-  aria: {
-    chooseDate: 'Choisir la date',
-    chooseMonth: 'Choisir le mois',
-    chooseYear: 'Choisir l\'année',
-    chooseDecade: 'Choisir la décennie',
-    chooseTime: 'Choisir l\'heure',
-    prevMonth: 'Mois précédent',
-    nextMonth: 'Mois suivant',
-    prevYear: 'Année précédente',
-    nextYear: 'Année suivante',
-    prevDecade: 'Décennie précédente',
-    nextDecade: 'Décennie suivante',
-    switchToMonthView: 'Passer à la vue mois',
-    switchToYearView: 'Passer à la vue année',
-    switchToDecadeView: 'Passer à la vue décennie',
-    incrementHour: 'Augmenter l\'heure',
-    decrementHour: 'Diminuer l\'heure',
-    incrementMinute: 'Augmenter la minute',
-    decrementMinute: 'Diminuer la minute',
-    incrementSecond: 'Augmenter la seconde',
-    decrementSecond: 'Diminuer la seconde',
-    close: 'Fermer',
-    previous: 'Précédent',
-    next: 'Suivant'
-  }
-});
-
-// Définir le locale par défaut
-locale('fr');
-
+// Composant pour les routes protégées
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
-  
+  const location = useLocation();
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Chargement...</p>
+        </div>
       </div>
     );
   }
-  
-  return isAuthenticated ? children : <Navigate to="/login" />;
+
+  if (!isAuthenticated) {
+    // Rediriger vers login avec l'URL de retour
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return children;
+};
+
+// Composant pour les routes publiques (redirige si déjà connecté)
+const PublicRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
 };
 
 function App() {
@@ -103,8 +61,25 @@ function App() {
         <Router>
           <div className="App">
             <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
+              {/* Routes publiques */}
+              <Route 
+                path="/login" 
+                element={
+                  <PublicRoute>
+                    <Login />
+                  </PublicRoute>
+                } 
+              />
+              <Route 
+                path="/register" 
+                element={
+                  <PublicRoute>
+                    <Register />
+                  </PublicRoute>
+                } 
+              />
+              
+              {/* Routes protégées */}
               <Route 
                 path="/dashboard" 
                 element={
@@ -137,7 +112,12 @@ function App() {
                   </ProtectedRoute>
                 } 
               />
-              <Route path="/" element={<Navigate to="/dashboard" />} />
+              
+              {/* Routes par défaut */}
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              
+              {/* Route 404 */}
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           </div>
         </Router>

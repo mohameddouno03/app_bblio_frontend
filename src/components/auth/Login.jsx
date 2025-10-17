@@ -70,7 +70,7 @@ const Login = () => {
               name="username"
               value={formData.username}
               onChange={handleChange}
-              className="w-full p-3"
+              className="w-full p-3 focus focus-ring-2 focus:ring-blue-500 border"
               placeholder="Entrez votre nom d'utilisateur"
               required
             />
@@ -86,7 +86,7 @@ const Login = () => {
               value={formData.password}
               onChange={handleChange}
               className="w-full"
-              inputClassName="w-full p-3"
+              inputClassName="w-full p-3 w-full p-3 focus focus-ring-2 focus:ring-blue-500 border"
               placeholder="Entrez votre mot de passe"
               feedback={false}
               toggleMask
@@ -99,7 +99,7 @@ const Login = () => {
             label="Se connecter"
             icon="pi pi-sign-in"
             loading={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 border-blue-600 py-3"
+            className="w-full text-white bg-blue-600 hover:bg-blue-700 border-blue-600 py-3"
           />
         </form>
 

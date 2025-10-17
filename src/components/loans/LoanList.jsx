@@ -117,14 +117,12 @@ const LoanList = () => {
         result = await loanService.updateLoan(editingLoan.id, loanData);
         showSuccess('Emprunt modifié avec succès');
         
-        // Mettre à jour localement ET recharger
         setLoans(prevLoans => 
           prevLoans.map(loan => 
             loan.id === editingLoan.id ? result : loan
           )
         );
         
-        // Recharger depuis l'API après un délai
         setTimeout(() => {
           loadData(true);
         }, 100);
@@ -133,10 +131,8 @@ const LoanList = () => {
         result = await loanService.createLoan(loanData);
         showSuccess('Emprunt créé avec succès');
         
-        // Ajouter localement ET recharger
         setLoans(prevLoans => [...prevLoans, result]);
         
-        // Recharger depuis l'API après un délai
         setTimeout(() => {
           loadData(true);
         }, 100);
@@ -174,10 +170,8 @@ const LoanList = () => {
           await loanService.deleteLoan(loan.id);
           showSuccess('Emprunt supprimé avec succès');
           
-          // Mettre à jour localement ET recharger
           setLoans(prevLoans => prevLoans.filter(l => l.id !== loan.id));
           
-          // Recharger depuis l'API après un délai
           setTimeout(() => {
             loadData(true);
           }, 100);
@@ -198,19 +192,19 @@ const LoanList = () => {
 
   const actionBodyTemplate = (rowData) => {
     return (
-      <div className="flex space-x-2">
+      <div className="flex flex-col sm:flex-row gap-1 sm:gap-2">
         <Button
           icon="pi pi-pencil"
-          className="p-button-rounded p-button-success p-button-outlined p-button-sm"
+          className="p-button-rounded p-2 bg-green-500 p-button-success p-button-outlined p-button-sm w-8 h-8 sm:w-auto sm:h-auto"
           onClick={() => handleEdit(rowData)}
-          tooltip="Modifier"
+      
           tooltipOptions={{ position: 'top' }}
         />
         <Button
           icon="pi pi-trash"
-          className="p-button-rounded p-button-danger p-button-outlined p-button-sm"
+          className="p-button-rounded p-2 bg-red-500 p-button-danger p-button-outlined p-button-sm w-8 h-8 sm:w-auto sm:h-auto"
           onClick={() => handleDelete(rowData)}
-          tooltip="Supprimer"
+          
           tooltipOptions={{ position: 'top' }}
         />
       </div>
@@ -218,43 +212,60 @@ const LoanList = () => {
   };
 
   const userBodyTemplate = (rowData) => {
-    return rowData.user?.username || 'N/A';
+    return (
+      <div className="min-w-0">
+        <div className="text-gray-600 truncate" title={rowData.user?.username || 'N/A'}>
+          {rowData.user?.username || 'N/A'}
+        </div>
+      </div>
+    );
   };
 
   const bookBodyTemplate = (rowData) => {
-    return rowData.book?.titre || 'N/A';
+    return (
+      <div className="min-w-0">
+        <div className="font-medium text-gray-900 truncate" title={rowData.book?.titre || 'N/A'}>
+          {rowData.book?.titre || 'N/A'}
+        </div>
+      </div>
+    );
   };
 
   const dateBodyTemplate = (rowData, field) => {
     if (!rowData[field]) return 'N/A';
     try {
-      return new Date(rowData[field]).toLocaleDateString('fr-FR');
+      return (
+        <div className="min-w-0">
+          <div className="text-gray-600 truncate">
+            {new Date(rowData[field]).toLocaleDateString('fr-FR')}
+          </div>
+        </div>
+      );
     } catch (error) {
       return 'Date invalide';
     }
   };
 
   const header = (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-3 sm:space-y-0">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-800">Gestion des Emprunts</h2>
-        <p className="text-gray-600 mt-1">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0">
+      <div className="min-w-0">
+        <h2 className="text-xl sm:text-2xl font-bold text-blue-600 truncate">Gestion des Emprunts</h2>
+        <p className="text-gray-600 text-sm sm:text-base mt-1">
           {loans.length} emprunt(s) enregistré(s)
         </p>
       </div>
-      <div className="flex space-x-3">
+      <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
         <Button
           label="Rafraîchir"
           icon="pi pi-refresh"
-          className="p-button-outlined p-button-secondary"
+          className="p-button-outlined p-button-secondary w-full sm:w-auto justify-center"
           onClick={handleRefresh}
-          tooltip="Recharger depuis le serveur"
           loading={loading}
         />
         <Button
           label="Nouvel Emprunt"
           icon="pi pi-plus"
-          className="bg-purple-600 hover:bg-purple-700 border-purple-600"
+          className="bg-blue-600 text-white p-3 hover:bg-blue-700 border-blue-600 w-full sm:w-auto justify-center"
           onClick={() => {
             resetForm();
             setShowDialog(true);
@@ -266,11 +277,11 @@ const LoanList = () => {
 
   return (
     <Layout>
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6 p-2 sm:p-0">
         <Toast ref={toast} />
         <ConfirmDialog />
 
-        <Card>
+        <Card className="border-0 shadow-lg">
           <DataTable
             value={loans}
             loading={loading}
@@ -278,42 +289,59 @@ const LoanList = () => {
             paginator
             rows={10}
             rowsPerPageOptions={[5, 10, 25, 50]}
-            className="p-datatable-sm"
             emptyMessage="Aucun emprunt trouvé. Cliquez sur 'Nouvel Emprunt' pour en ajouter un."
-            removableSort
+            size="small"
+            showGridlines
+            stripedRows
+            responsiveLayout="stack"
+            breakpoint="960px"
+            scrollable
+            scrollHeight="flex"
+            className="text-sm sm:text-base"
           >
-            <Column field="id" header="ID" sortable style={{ minWidth: '80px' }} />
+            <Column 
+              field="id" 
+              header="ID" 
+              sortable 
+              style={{ minWidth: '60px', maxWidth: '80px' }}
+              bodyStyle={{ fontSize: '0.875rem' }}
+            />
             <Column 
               field="book.titre" 
               header="Livre" 
               body={bookBodyTemplate} 
               sortable 
-              style={{ minWidth: '200px' }} 
+              style={{ minWidth: '120px' }}
+              bodyStyle={{ fontSize: '0.875rem' }}
             />
             <Column 
               field="user.username" 
               header="Utilisateur" 
               body={userBodyTemplate} 
               sortable 
-              style={{ minWidth: '150px' }} 
+              style={{ minWidth: '100px' }}
+              bodyStyle={{ fontSize: '0.875rem' }}
             />
             <Column 
               field="dateEmprunt" 
               header="Date d'emprunt" 
               body={(rowData) => dateBodyTemplate(rowData, 'dateEmprunt')}
               sortable
-              style={{ minWidth: '150px' }}
+              style={{ minWidth: '110px', maxWidth: '130px' }}
+              bodyStyle={{ fontSize: '0.875rem' }}
             />
             <Column 
               field="dateRetour" 
               header="Date de retour" 
               body={(rowData) => dateBodyTemplate(rowData, 'dateRetour')}
               sortable
-              style={{ minWidth: '150px' }}
+              style={{ minWidth: '110px', maxWidth: '130px' }}
+              bodyStyle={{ fontSize: '0.875rem' }}
             />
             <Column 
               body={actionBodyTemplate}
-              style={{ width: '120px', textAlign: 'center' }}
+              style={{ minWidth: '80px', maxWidth: '100px' }}
+              bodyStyle={{ fontSize: '0.875rem' }}
               header="Actions"
             />
           </DataTable>
@@ -322,14 +350,15 @@ const LoanList = () => {
         <Dialog
           header={editingLoan ? "Modifier l'Emprunt" : "Nouvel Emprunt"}
           visible={showDialog}
-          style={{ width: '500px' }}
+          style={{ width: '90vw', maxWidth: '500px' }}
           onHide={() => {
             setShowDialog(false);
             resetForm();
           }}
           modal
+          className="max-h-[90vh] overflow-auto"
         >
-          <form onSubmit={handleSubmit} className="space-y-4 p-2">
+          <form onSubmit={handleSubmit} className="space-y-4 p-1 sm:p-2">
             <div className="space-y-2">
               <label htmlFor="user" className="block text-sm font-medium text-gray-700">
                 Utilisateur *
@@ -341,7 +370,7 @@ const LoanList = () => {
                 options={users}
                 optionLabel="username"
                 placeholder="Sélectionnez un utilisateur"
-                className="w-full"
+                className="w-full border text-sm sm:text-base"
                 required
                 filter
                 showClear
@@ -359,7 +388,7 @@ const LoanList = () => {
                 options={books}
                 optionLabel="titre"
                 placeholder="Sélectionnez un livre"
-                className="w-full"
+                className="w-full border text-sm sm:text-base"
                 required
                 filter
                 showClear
@@ -375,11 +404,10 @@ const LoanList = () => {
                 value={loanForm.dateEmprunt ? new Date(loanForm.dateEmprunt) : null}
                 onChange={(e) => handleInputChange('dateEmprunt', e.value)}
                 dateFormat="dd/mm/yy"
-                className="w-full"
+                className="w-full text-sm sm:text-base"
                 showIcon
                 required
                 readOnlyInput
-                // Retirer la propriété locale problématique
               />
             </div>
 
@@ -392,19 +420,18 @@ const LoanList = () => {
                 value={loanForm.dateRetour ? new Date(loanForm.dateRetour) : null}
                 onChange={(e) => handleInputChange('dateRetour', e.value)}
                 dateFormat="dd/mm/yy"
-                className="w-full"
+                className="w-full text-sm sm:text-base"
                 showIcon
                 readOnlyInput
-                // Retirer la propriété locale problématique
               />
             </div>
 
-            <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+            <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-4 border-t border-gray-200">
               <Button
                 type="button"
                 label="Annuler"
                 icon="pi pi-times"
-                className="p-button-outlined p-button-secondary"
+                className="p-button-outlined text-white bg-red-500 p-2 p-button-secondary w-full sm:w-auto justify-center"
                 onClick={() => {
                   setShowDialog(false);
                   resetForm();
@@ -412,9 +439,9 @@ const LoanList = () => {
               />
               <Button
                 type="submit"
-                label={editingLoan ? "Modifier" : "Créer"}
+                label={editingLoan ? "Modifier" : "Ajouter"}
                 icon="pi pi-check"
-                className="bg-purple-600 hover:bg-purple-700 border-purple-600"
+                className="bg-blue-600 text-white p-3 hover:bg-blue-700 border-blue-600 w-full sm:w-auto justify-center"
               />
             </div>
           </form>
